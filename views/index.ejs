@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="description" content="A simple place to find your next book.">
+
+  <title>The Reading Room — Book Search</title>
+
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/">
+        The Reading Room<span>.</span>
+      </a>
+
+      <span class="header-note">A small book finder</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">For your next quiet afternoon</p>
+
+        <h1 id="page-title">Find something worth reading.</h1>
+
+        <p class="intro-text">
+          Search by title or author. See what catches your eye.
+        </p>
+
+        <form class="search-form" action="/" method="GET">
+          <label class="sr-only" for="search-input">
+            Book title or author
+          </label>
+
+          <input type="search" id="search-input" name="q" placeholder="Try “Jane Austen”" value="<%= query %>"
+            maxlength="100" aria-describedby="search-hint" required>
+
+          <button type="submit">
+            Find books <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <p class="search-hint" id="search-hint">
+          A title, an author, or just a few words.
+        </p>
+      </section>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="section-heading">
+          <h2 id="results-title">
+            <%= searched ? "Search results" : "On the shelf" %>
+          </h2>
+
+          <% if (searched && !error) { %>
+            <span class="result-count">
+              <%= books.length %>
+                <%= books.length===1 ? "book shown" : "books shown" %>
+            </span>
+            <% } %>
+        </div>
+
+        <% if (error) { %>
+          <div class="status-message error-message" role="alert">
+            <p>
+              <%= error %>
+            </p>
+          </div>
+
+          <% } else if (!searched) { %>
+            <div class="status-message">
+              <h3>Your next read starts here.</h3>
+
+              <p>
+                Search for a favourite author, a familiar title,
+                or something you've been meaning to read.
+              </p>
+
+              <a class="suggestion-link" href="/?q=Jane%20Austen">
+                Try Jane Austen →
+              </a>
+            </div>
+
+            <% } else if (books.length===0) { %>
+              <div class="status-message" role="status">
+                <h3>No books found.</h3>
+
+                <p>
+                  Nothing came up for “<%= query %>”.
+                    Try another title or author.
+                </p>
+              </div>
+
+              <% } else { %>
+                <div class="book-list">
+                  <% books.forEach((book, index)=> { %>
+                    <article class="book">
+                      <div class="book-cover cover-<%= index % 3 %>" aria-hidden="true">
+                        <span class="cover-author">
+                          <%= book.author %>
+                        </span>
+
+                        <span class="cover-title">
+                          <%= book.title %>
+                        </span>
+
+                        <span class="cover-rule"></span>
+                      </div>
+
+                      <div class="book-details">
+                        <p class="book-category">From the library</p>
+
+                        <h3>
+                          <% if (book.url) { %>
+                            <a href="<%= book.url %>">
+                              <%= book.title %>
+                            </a>
+                            <% } else { %>
+                              <%= book.title %>
+                                <% } %>
+                        </h3>
+
+                        <p class="book-author">
+                          <%= book.author %>
+                        </p>
+
+                        <% if (book.url) { %>
+                          <a class="book-link" href="<%= book.url %>">
+                            View on Open Library
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                          <% } %>
+                      </div>
+
+                      <% if (book.year !==null) { %>
+                        <span class="book-year">
+                          <span class="sr-only">First published in </span>
+                          <%= book.year %>
+                        </span>
+                        <% } %>
+                    </article>
+                    <% }); %>
+                </div>
+                <% } %>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Less scrolling. More reading.</p>
+      <p>Book data from Open Library</p>
+    </footer>
+  </div>
+</body>
+
+</html>
